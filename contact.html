@@ -47,8 +47,7 @@
   <div class="form-card" id="contact-form-wrap">
     <h1>Contact the store</h1>
     <p class="lead">Questions about an order, a product, or shipping? Send a message below. If your question is about an order, please include your order reference (starting PEP-2026-).</p>
-    <p><strong>Store email:</strong> [to be added by the store]</p>
-    <p class="notice">This form is not connected to an inbox yet. The store will add its email address here. Until then, if your message is about an order, reply to your order confirmation email quoting your order reference.</p>
+    <p><strong>Store email:</strong> <a href="mailto:info@topretatrutideuk.com">info@topretatrutideuk.com</a></p>
     <div id="contact-form-area">
     <form id="contact-form" novalidate>
       <div class="form-grid">
@@ -132,6 +131,7 @@ document.getElementById("contact-form").addEventListener("submit", function (e) 
   e.preventDefault();
   var name = document.getElementById("contact-name").value.trim();
   var email = document.getElementById("contact-email").value.trim();
+  var subject = document.getElementById("contact-subject").value;
   var message = document.getElementById("contact-message").value.trim();
   var err = document.getElementById("contact-error");
   if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -139,11 +139,33 @@ document.getElementById("contact-form").addEventListener("submit", function (e) 
     err.textContent = "Please fill in your name, a valid email address, and a message.";
     return;
   }
-  document.getElementById("contact-form-area").innerHTML =
-    '<h2>Thank you.</h2><div class="notice"><strong>Your message has been noted.</strong> ' +
-    'This form is not connected to an inbox yet — the store will add its email address here. ' +
-    'Until then, if your message is about an order, reply to your order confirmation email quoting your order reference.</div>' +
-    '<p><a class="btn" href="shop.html">Back to the shop</a></p>';
+  err.style.display = "none";
+  var btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  fetch("https://formsubmit.co/ajax/info@topretatrutideuk.com", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      _subject: "Peptide Store message: " + subject,
+      _template: "table",
+      name: name,
+      email: email,
+      subject: subject,
+      message: message
+    })
+  }).then(function (r) { return r.json(); }).then(function (data) {
+    if (!data || String(data.success) !== "true") throw new Error("send failed");
+    document.getElementById("contact-form-area").innerHTML =
+      '<h2>Thank you.</h2><div class="notice"><strong>Your message has been sent to the store.</strong> ' +
+      'We will reply to ' + email + '.</div>' +
+      '<p><a class="btn" href="shop.html">Back to the shop</a></p>';
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = "Send message";
+    err.style.display = "block";
+    err.innerHTML = 'Your message could not be sent. Please email us directly at <a href="mailto:info@topretatrutideuk.com">info@topretatrutideuk.com</a>.';
+  });
 });
 </script>
 </body>
