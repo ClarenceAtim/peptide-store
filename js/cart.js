@@ -5,6 +5,7 @@
 var CART_KEY = "peptide-store-cart";
 var ORDER_KEY = "peptide-store-last-order";
 var MIN_ORDER = 100;
+var STORE_EMAIL = "info@topretatrutideuk.com";
 
 function getCart() {
   try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
@@ -199,10 +200,48 @@ function renderCheckout() {
       items: getCart(),
       total: parseFloat(form.dataset.total || "0")
     };
-    localStorage.setItem(ORDER_KEY, JSON.stringify(order));
-    localStorage.removeItem(CART_KEY);
-    updateCartCount();
-    window.location.href = "confirmation.html?ref=" + order.ref;
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = "Sending order..."; }
+    fetch("data/products.json").then(function (r) { return r.json(); }).then(function (data) {
+      var itemLines = order.items.map(function (item) {
+        var product = data.products.filter(function (pr) { return pr.id === item.id; })[0];
+        if (!product) return item.id + " x " + item.qty;
+        var variant = product.variants.filter(function (v) { return v.label === item.variant; })[0] || product.variants[0];
+        return product.name + " - " + variant.label + " x " + item.qty + " = " + money(variant.price * item.qty);
+      }).join("\n");
+      return fetch("https://formsubmit.co/ajax/" + STORE_EMAIL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: "New Peptide Store order " + order.ref + " - " + money(order.total),
+          _template: "table",
+          order_reference: order.ref,
+          name: order.name,
+          email: order.email,
+          phone: order.phone,
+          address: order.address1 + (order.address2 ? ", " + order.address2 : ""),
+          city: order.city,
+          postcode: order.postcode,
+          country: order.country,
+          payment_method: payMethodLabel(order.paymentMethod),
+          items: itemLines,
+          total: money(order.total) + " (shipping confirmed by email)",
+          notes: order.notes
+        })
+      });
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || String(data.success) !== "true") throw new Error("send failed");
+      localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      localStorage.removeItem(CART_KEY);
+      updateCartCount();
+      window.location.href = "confirmation.html?ref=" + order.ref;
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "Send order request"; }
+      if (errorEl) {
+        errorEl.style.display = "block";
+        errorEl.innerHTML = 'Your order could not be sent. Your cart is saved - please try again, or email your order to <a href="mailto:' + STORE_EMAIL + '">' + STORE_EMAIL + '</a> quoting reference ' + order.ref + '.';
+      }
+    });
   });
 }
 
