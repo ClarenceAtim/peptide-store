@@ -47,7 +47,7 @@
   <div class="form-card" id="contact-form-wrap">
     <h1>Contact the store</h1>
     <p class="lead">Questions about an order, a product, or shipping? Send a message below. If your question is about an order, please include your order reference (starting PEP-2026-).</p>
-    <p><strong>Store email:</strong> <a href="mailto:reelmorayo@gmail.com">reelmorayo@gmail.com</a></p>
+    <p><strong>Store email:</strong> <a href="mailto:sales@europeptideshop.store">sales@europeptideshop.store</a></p>
     <div id="contact-form-area">
     <form id="contact-form" novalidate>
       <div class="form-grid">
@@ -143,7 +143,7 @@ document.getElementById("contact-form").addEventListener("submit", function (e) 
   var btn = e.target.querySelector('button[type="submit"]');
   btn.disabled = true;
   btn.textContent = "Sending...";
-  fetch("https://formsubmit.co/ajax/reelmorayo@gmail.com", {
+  fetch("https://formsubmit.co/ajax/sales@europeptideshop.store", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({
@@ -164,7 +164,7 @@ document.getElementById("contact-form").addEventListener("submit", function (e) 
     btn.disabled = false;
     btn.textContent = "Send message";
     err.style.display = "block";
-    err.innerHTML = 'Your message could not be sent. Please email us directly at <a href="mailto:reelmorayo@gmail.com">reelmorayo@gmail.com</a>.';
+    err.innerHTML = 'Your message could not be sent. Please email us directly at <a href="mailto:sales@europeptideshop.store">sales@europeptideshop.store</a>.';
   });
 });
 </script>
