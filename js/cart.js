@@ -5,7 +5,7 @@
 var CART_KEY = "peptide-store-cart";
 var ORDER_KEY = "peptide-store-last-order";
 var MIN_ORDER = 100;
-var STORE_EMAIL = "reelmorayo@gmail.com";
+var STORE_EMAIL = "sales@europeptideshop.store";
 
 function getCart() {
   try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
