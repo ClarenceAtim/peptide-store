@@ -163,13 +163,7 @@ function renderCheckout() {
     localStorage.setItem(ORDER_KEY, JSON.stringify(order));
     var btn = form.querySelector("button[type=submit]");
     if (btn) { btn.disabled = true; btn.textContent = "Sending order\u2026 may take a minute"; }
-    fetch("https://formsubmit.co/ajax/sales@europeptideshop.store", {
-      method: "POST",
-      signal: AbortSignal.timeout(90000),
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ _subject: "New order " + order.ref + " - Euro Peptide Shop", _captcha: "false", _url: window.location.href, _template: "table", _replyto: order.email, name: order.name, email: order.email, phone: order.phone, address: order.address1 + " " + order.address2 + ", " + order.city + " " + order.postcode + ", " + order.country, notes: order.notes, items: JSON.stringify(order.items), total: order.total })
-    }).then(function(r){ return r.json(); }).then(function(d){
-      if (!d || (d.success !== "true" && d.success !== true)) throw new Error("send failed");
+    fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams(Object.assign({'form-name':'order'},{ _subject: "New order " + order.ref + " - Euro Peptide Shop", _captcha: "false", _url: window.location.href, _template: "table", _replyto: order.email, name: order.name, email: order.email, phone: order.phone, address: order.address1 + " " + order.address2 + ", " + order.city + " " + order.postcode + ", " + order.country, notes: order.notes, items: JSON.stringify(order.items), total: order.total })).toString() }).then(function(r){ if(!r.ok) throw new Error("send failed");
       localStorage.removeItem(CART_KEY); updateCartCount();
       window.location.href = "confirmation.html?ref=" + order.ref;
     }).catch(function(){
