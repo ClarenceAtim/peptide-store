@@ -167,7 +167,7 @@ function renderCheckout() {
       method: "POST",
       signal: AbortSignal.timeout(90000),
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ _subject: "New order " + order.ref + " - Euro Peptide Shop", _captcha: "false", _template: "table", _replyto: order.email, name: order.name, email: order.email, phone: order.phone, address: order.address1 + " " + order.address2 + ", " + order.city + " " + order.postcode + ", " + order.country, notes: order.notes, items: JSON.stringify(order.items), total: order.total })
+      body: JSON.stringify({ _subject: "New order " + order.ref + " - Euro Peptide Shop", _captcha: "false", _url: window.location.href, _template: "table", _replyto: order.email, name: order.name, email: order.email, phone: order.phone, address: order.address1 + " " + order.address2 + ", " + order.city + " " + order.postcode + ", " + order.country, notes: order.notes, items: JSON.stringify(order.items), total: order.total })
     }).then(function(r){ return r.json(); }).then(function(d){
       if (!d || (d.success !== "true" && d.success !== true)) throw new Error("send failed");
       localStorage.removeItem(CART_KEY); updateCartCount();
