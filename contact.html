@@ -143,19 +143,14 @@ document.getElementById("contact-form").addEventListener("submit", function (e) 
   var btn = e.target.querySelector('button[type="submit"]');
   btn.disabled = true;
   btn.textContent = "Sending...";
-  fetch("https://formsubmit.co/ajax/sales@europeptideshop.store", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({
+  fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams(Object.assign({'form-name':'contact'},{
       _subject: "Peptide Store message: " + subject,
       _template: "table",
       name: name,
       email: email,
       subject: subject,
       message: message
-    })
-  }).then(function (r) { return r.json(); }).then(function (data) {
-    if (!data || String(data.success) !== "true") throw new Error("send failed");
+    })).toString() }).then(function (r) { if(!r.ok) throw new Error('send failed');
     document.getElementById("contact-form-area").innerHTML =
       '<h2>Thank you.</h2><div class="notice"><strong>Your message has been sent to the store.</strong> ' +
       'We will reply to ' + email + '.</div>' +
@@ -168,5 +163,5 @@ document.getElementById("contact-form").addEventListener("submit", function (e) 
   });
 });
 </script>
-</body>
+<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="name"><input name="email"><input name="phone"><input name="address"><input name="city"><input name="postcode"><input name="country"><input name="payment_method"><input name="discount"><input name="notes"><input name="order_items"><input name="items"><input name="total"><input name="total_eur"><input name="guide_total_eur"><input name="message"><input name="product"><input name="details"><input name="subject"><input name="ref"></form></body>
 </html>
